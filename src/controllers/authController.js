@@ -26,7 +26,7 @@ const COOKIE_MAX_AGE = 8 * 60 * 60 * 1000; // 8 h in ms
 const cookieOpts = {
     httpOnly: true,       // JS cannot read the token � XSS safe
     secure:   isProd,     // HTTPS only in production
-    sameSite: "strict",   // CSRF protection
+    sameSite: isProd ? "none" : "lax", // cross-site (frontend/API on different domains) needs None; secure required alongside
     path:     "/api",     // only sent on /api requests
     maxAge:   COOKIE_MAX_AGE,
 };
