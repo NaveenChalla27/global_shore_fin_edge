@@ -5,6 +5,7 @@ import * as contacts from "../controllers/contactController.js";
 import * as posts from "../controllers/postController.js";
 import * as bookings from "../controllers/bookingController.js";
 import * as testimonials from "../controllers/testimonialController.js";
+import * as reviews from "../controllers/reviewController.js";
 import * as serviceDetails from "../controllers/serviceDetailController.js";
 import * as auth from "../controllers/authController.js";
 import * as health from "../controllers/healthController.js";
@@ -45,7 +46,16 @@ router.get("/testimonials/:id", testimonials.getOne);
 router.put("/testimonials/:id", testimonials.update);
 router.delete("/testimonials/:id", testimonials.remove);
 
+// Reviews (public list shows approved only; moderation is admin-only)
+router.get("/reviews", reviews.list);
+router.post("/reviews", reviews.create);
+router.get("/reviews/admin", requireAuth, reviews.listAll);
+router.put("/reviews/:id/status", requireAuth, reviews.updateStatus);
+router.delete("/reviews/:id", requireAuth, reviews.remove);
+
 // --- Nested per-country routes ---
+router.get("/countries/:code/reviews", reviews.list);
+router.post("/countries/:code/reviews", reviews.create);
 router.get("/countries/:code/contacts", contacts.get);
 router.put("/countries/:code/contacts", contacts.update);
 router.get("/countries/:code/posts", posts.list);

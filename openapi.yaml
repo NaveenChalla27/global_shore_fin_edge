@@ -21,6 +21,7 @@ tags:
   - name: Posts
   - name: Bookings
   - name: Testimonials
+  - name: Reviews
 
 paths:
   /api/health:
@@ -434,6 +435,152 @@ paths:
               schema: {$ref: "#/components/schemas/Booking"}
         "400": {$ref: "#/components/responses/BadRequest"}
 
+  /api/reviews:
+    get:
+      tags: [Reviews]
+      summary: List approved reviews (optionally filtered by country)
+      parameters:
+        - name: country
+          in: query
+          required: false
+          description: Filter by country code (e.g. US, CA)
+          schema: {type: string}
+      responses:
+        "200":
+          description: List wrapper
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews]
+                properties:
+                  reviews:
+                    type: array
+                    items: {$ref: "#/components/schemas/Review"}
+    post:
+      tags: [Reviews]
+      summary: Submit a review (published immediately; admins can reject it later)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReviewInput"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Review"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+
+  /api/countries/{code}/reviews:
+    parameters:
+      - $ref: "#/components/parameters/CountryCode"
+    get:
+      tags: [Reviews]
+      summary: List approved reviews for a country
+      responses:
+        "200":
+          description: List wrapper
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews]
+                properties:
+                  reviews:
+                    type: array
+                    items: {$ref: "#/components/schemas/Review"}
+    post:
+      tags: [Reviews]
+      summary: Submit a review for a country
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReviewInput"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Review"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+
+  /api/reviews/admin:
+    get:
+      tags: [Reviews]
+      summary: List all reviews including pending and rejected (admin)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: {$ref: "#/components/schemas/ReviewStatus"}
+        - name: country
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: List wrapper
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews]
+                properties:
+                  reviews:
+                    type: array
+                    items: {$ref: "#/components/schemas/Review"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+
+  /api/reviews/{id}/status:
+    put:
+      tags: [Reviews]
+      summary: Approve or reject a review (admin)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, minLength: 1}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: {$ref: "#/components/schemas/ReviewStatus"}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Review"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+  /api/reviews/{id}:
+    delete:
+      tags: [Reviews]
+      summary: Delete a review (admin)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, minLength: 1}
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
   /api/testimonials:
     get:
       tags: [Testimonials]
@@ -811,6 +958,32 @@ components:
         service: {type: string, description: "Service the user is interested in"}
         preferredAt: {type: string, description: "Preferred date/time, free text or ISO"}
         message: {type: string}
+
+    ReviewStatus:
+      type: string
+      enum: [pending, approved, rejected]
+
+    ReviewInput:
+      type: object
+      required: [name, rating, text]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        email: {type: string, format: email}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        title: {type: string, maxLength: 150}
+        text: {type: string, minLength: 10, maxLength: 2000}
+        service: {type: string}
+        country: {type: string, description: "Country code (auto-set when using /countries/{code}/reviews)"}
+
+    Review:
+      allOf:
+        - {$ref: "#/components/schemas/ReviewInput"}
+        - type: object
+          required: [id, status, createdAt]
+          properties:
+            id: {type: string}
+            status: {$ref: "#/components/schemas/ReviewStatus"}
+            createdAt: {type: string, format: date-time}
 
     Booking:
       allOf:

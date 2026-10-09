@@ -79,7 +79,6 @@ export async function readJson(file, fallback={}) {
 }
 
 export async function writeJson(file, value) {
-    // --- Mode 1: MongoDB ---
     if (MONGODB_URI) {
         try {
             await withDb((db) =>

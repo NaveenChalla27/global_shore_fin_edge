@@ -43,6 +43,18 @@ Base URL: `http://localhost:4000/api`
 | GET    | `/contacts` | Get phone, email, hours, address, socials   |
 | PUT    | `/contacts` | Replace contact info                        |
 
+### Reviews
+
+| Method | Path                           | Description                                  |
+| ------ | ------------------------------ | -------------------------------------------- |
+| GET    | `/reviews`                     | List approved reviews (`?country=US`)        |
+| POST   | `/reviews`                     | Submit a review (published immediately)      |
+| GET    | `/countries/:code/reviews`     | List approved reviews for a country          |
+| POST   | `/countries/:code/reviews`     | Submit a review for a country                |
+| GET    | `/reviews/admin`               | All reviews, any status (admin)              |
+| PUT    | `/reviews/:id/status`          | Set `approved` / `pending` / `rejected` (admin) |
+| DELETE | `/reviews/:id`                 | Delete a review (admin)                      |
+
 ### Health
 
 | Method | Path      | Description |
