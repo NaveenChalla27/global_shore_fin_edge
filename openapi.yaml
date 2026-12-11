@@ -710,6 +710,35 @@ paths:
                     type: array
                     items: {$ref: "#/components/schemas/ServiceCategory"}
 
+    put:
+      tags: [ServiceDetails]
+      summary: Replace the whole service catalog (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categories]
+              properties:
+                categories:
+                  type: array
+                  items: {$ref: "#/components/schemas/ServiceCategory"}
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories]
+                properties:
+                  categories:
+                    type: array
+                    items: {$ref: "#/components/schemas/ServiceCategory"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+
   /api/service-categories/{slug}:
     parameters:
       - name: slug
@@ -799,7 +828,8 @@ components:
 
     ServiceKeyEnum:
       type: string
-      enum: [payroll, tax, accounting, compliance, formation, advisory]
+      minLength: 1
+      description: Service key, unique within a country (e.g. payroll, direct-tax)
 
     Service:
       type: object
@@ -808,12 +838,18 @@ components:
         key: {$ref: "#/components/schemas/ServiceKeyEnum"}
         title: {type: string}
         desc: {type: string}
+        items:
+          type: array
+          items: {type: string}
 
     ServiceUpdate:
       type: object
       properties:
         title: {type: string}
         desc: {type: string}
+        items:
+          type: array
+          items: {type: string}
 
     Stat:
       type: object
@@ -845,6 +881,9 @@ components:
         stats:
           type: array
           items: {$ref: "#/components/schemas/Stat"}
+        audience:
+          type: array
+          items: {type: string}
 
     CountryInput:
       allOf:
@@ -872,6 +911,9 @@ components:
         stats:
           type: array
           items: {$ref: "#/components/schemas/Stat"}
+        audience:
+          type: array
+          items: {type: string}
 
     Contacts:
       type: object
@@ -923,7 +965,7 @@ components:
         title: {type: string, minLength: 1}
         tag: {type: string, minLength: 1, description: "Category label e.g. 'US Tax Tips'"}
         excerpt: {type: string}
-        image: {type: string, format: uri, description: "Featured image URL (16:9 recommended)"}
+        image: {type: string, description: "Featured image URL (16:9 recommended)"}
         thumb: {type: string, description: "Fallback gradient thumbnail key (thumb | thumb2 | thumb3)"}
         publishedAt: {type: string, description: "ISO date YYYY-MM-DD"}
         body: {type: string, description: "Full post body (markdown or HTML)"}
@@ -940,7 +982,7 @@ components:
         title: {type: string}
         tag: {type: string}
         excerpt: {type: string}
-        image: {type: string, format: uri}
+        image: {type: string}
         thumb: {type: string}
         publishedAt: {type: string}
         body: {type: string}
