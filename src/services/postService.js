@@ -37,6 +37,7 @@ export async function createPost(input) {
         tag: input.tag,
         title: input.title,
         excerpt: input.excerpt ?? "",
+        image: input.image ?? "",
         thumb: input.thumb ?? "thumb",
         publishedAt: input.publishedAt ?? new Date().toISOString().slice(0, 10),
         body: input.body ?? "",
