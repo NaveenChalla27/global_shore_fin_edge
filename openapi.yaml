@@ -697,6 +697,12 @@ paths:
     get:
       tags: [ServiceDetails]
       summary: List all service categories with their services
+      parameters:
+        - name: country
+          in: query
+          required: false
+          description: Country code; returns that country's catalog (default catalog if it has none)
+          schema: {type: string}
       responses:
         "200":
           description: OK
@@ -709,10 +715,30 @@ paths:
                   categories:
                     type: array
                     items: {$ref: "#/components/schemas/ServiceCategory"}
+                  custom: {type: boolean, description: "true if this country has its own catalog"}
 
+  /api/countries/{code}/service-categories:
+    parameters:
+      - $ref: "#/components/parameters/CountryCode"
+    get:
+      tags: [ServiceDetails]
+      summary: Service catalog for one country
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories]
+                properties:
+                  categories:
+                    type: array
+                    items: {$ref: "#/components/schemas/ServiceCategory"}
+                  custom: {type: boolean}
     put:
       tags: [ServiceDetails]
-      summary: Replace the whole service catalog (admin only)
+      summary: Replace one country's service catalog (admin only)
       requestBody:
         required: true
         content:
@@ -731,11 +757,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [categories]
                 properties:
                   categories:
                     type: array
                     items: {$ref: "#/components/schemas/ServiceCategory"}
+                  custom: {type: boolean}
         "400": {$ref: "#/components/responses/BadRequest"}
         "401": {$ref: "#/components/responses/Unauthorized"}
 
@@ -748,6 +774,12 @@ paths:
     get:
       tags: [ServiceDetails]
       summary: Get one service category
+      parameters:
+        - name: country
+          in: query
+          required: false
+          description: Country code; returns that country's catalog (default catalog if it has none)
+          schema: {type: string}
       responses:
         "200":
           description: OK

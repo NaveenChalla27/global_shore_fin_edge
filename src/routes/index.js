@@ -75,7 +75,8 @@ router.post("/bookings", bookings.create);
 // Service categories and service details (read-only — served from static JSON in edge service)
 router.get("/service-categories", serviceDetails.listCategories);
 router.get("/service-categories/:slug", serviceDetails.getCategory);
-router.put("/service-categories", requireAuth, serviceDetails.saveCategories);
+router.get("/countries/:code/service-categories", serviceDetails.listCategories);
+router.put("/countries/:code/service-categories", requireAuth, serviceDetails.saveCategories);
 router.get("/services/:slug", serviceDetails.getService);
 
 export default router;
